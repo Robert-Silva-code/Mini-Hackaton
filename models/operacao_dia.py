@@ -319,3 +319,22 @@ class DiaRefeitorio:
             {"$set": {"atendimento_encerrado": True}},
         )
         return faltas_aplicadas
+
+    def reiniciar_atendimento(self):
+        """
+        Método auxiliar de teste: reabre o atendimento do dia e zera as
+        ausências, vagas extras, solicitações, fila e presenças no MongoDB.
+        """
+        self._colecao().update_one(
+            {"data": self._data_str},
+            {
+                "$set": {
+                    "vagas_extras": 0,
+                    "ausencias_bolsistas": [],
+                    "alunos_aprovados": [],
+                    "lista_espera": [],
+                    "presencas_confirmadas": [],
+                    "atendimento_encerrado": False,
+                }
+            },
+        )

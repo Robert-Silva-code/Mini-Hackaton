@@ -321,6 +321,14 @@ def portaria_encerrar_dia():
 
     return redirect(url_for("painel_portaria"))
 
+@app.route("/portaria/reiniciar", methods=["POST"])
+@login_obrigatorio(perfis_permitidos=["funcionario", "nutricionista"])
+def portaria_reiniciar_dia():
+    dia = DiaRefeitorio()
+    dia.reiniciar_atendimento()
+    flash("Atendimento do dia reiniciado e listas zeradas para novos testes!", "sucesso")
+    return redirect(url_for("painel_portaria"))
+
 
 if __name__ == "__main__":
     inicializar_sistema()

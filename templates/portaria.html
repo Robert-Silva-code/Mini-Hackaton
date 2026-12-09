@@ -11,17 +11,25 @@
     </p>
   </div>
 
-  {% if not listas.atendimento_encerrado %}
-    <form method="POST" action="{{ url_for('portaria_encerrar_dia') }}" onsubmit="return confirm('Deseja encerrar o atendimento e contabilizar faltas para todos os ausentes?');">
-      <button type="submit" class="btn btn-vermelho">
-        <i class="ph-bold ph-flag-checkered"></i> Encerrar Atendimento do Dia
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    {% if not listas.atendimento_encerrado %}
+      <form method="POST" action="{{ url_for('portaria_encerrar_dia') }}" onsubmit="return confirm('Deseja encerrar o atendimento e contabilizar faltas para todos os ausentes?');">
+        <button type="submit" class="btn btn-vermelho">
+          <i class="ph-bold ph-flag-checkered"></i> Encerrar Atendimento do Dia
+        </button>
+      </form>
+    {% else %}
+      <span class="badge badge-vermelho" style="font-size:0.95rem; padding:0.5rem 1rem;">
+        ATENDIMENTO ENCERRADO
+      </span>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('portaria_reiniciar_dia') }}" onsubmit="return confirm('Deseja reabrir e zerar todas as listas e presenças de hoje para testar novamente?');">
+      <button type="submit" class="btn btn-laranja">
+        <i class="ph-bold ph-arrow-counter-clockwise"></i> Reiniciar Dia (Teste)
       </button>
     </form>
-  {% else %}
-    <span class="badge badge-vermelho" style="font-size:0.95rem; padding:0.5rem 1rem;">
-      ATENDIMENTO ENCERRADO
-    </span>
-  {% endif %}
+  </div>
 </div>
 
 <div class="grid-3">
