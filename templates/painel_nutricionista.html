@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-3">
+  <div class="kpi-box">
+    <div class="kpi-icon"><i class="ph-fill ph-users-three"></i></div>
+    <div>
+      <div class="kpi-valor">{{ listas.alunos_fixos|length }}</div>
+      <div class="kpi-label">Bolsistas Ativos Hoje</div>
+    </div>
+  </div>
+
+  <div class="kpi-box destaque-laranja">
+    <div class="kpi-icon"><i class="ph-fill ph-ticket"></i></div>
+    <div>
+      <div class="kpi-valor">{{ listas.vagas_totais }}</div>
+      <div class="kpi-label">Vagas Totais (Ausências + Extras)</div>
+    </div>
+  </div>
+
+  <div class="kpi-box">
+    <div class="kpi-icon"><i class="ph-fill ph-hourglass-medium"></i></div>
+    <div>
+      <div class="kpi-valor">{{ listas.cadastro_reserva|length }}</div>
+      <div class="kpi-label">Na Lista de Espera</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Vagas Extras do Dia -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ph-fill ph-plus-circle"></i>
+        <span>Vagas Extras do Dia</span>
+      </div>
+    </div>
+    <p style="font-size: 0.9rem; color: var(--texto-suave); margin-bottom: 1rem;">
+      Bolsistas ausentes hoje: <strong>{{ dados_dia.ausencias_bolsistas|length }}</strong> +
+      Vagas extras atuais: <strong>{{ dados_dia.vagas_extras }}</strong>.
+    </p>
+    <form method="POST" action="{{ url_for('nutri_definir_vagas') }}">
+      <div class="form-group">
+        <label for="vagas_extras">Quantidade de Vagas Extras Adicionais</label>
+        <input type="number" id="vagas_extras" name="vagas_extras" min="0" value="{{ dados_dia.vagas_extras }}" required>
+      </div>
+      <button type="submit" class="btn btn-verde">
+        <i class="ph-bold ph-floppy-disk"></i> Atualizar Vagas Extras
+      </button>
+    </form>
+  </div>
+
+  <!-- Remanejamento da Lista de Espera -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ph-fill ph-arrows-left-right"></i>
+        <span>Priorização / Remanejamento de Fila</span>
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('nutri_promover_fila') }}">
+      <div class="form-group">
+        <label for="matricula_promover">Promover da Lista de Espera</label>
+        <select id="matricula_promover" name="matricula_promover" required>
+          <option value="">-- Selecione um estudante da fila --</option>
+          {% for est in listas.cadastro_reserva %}
+            <option value="{{ est.matricula }}">
+              {{ est.nome }} ({{ est.matricula }}) {% if est.vulnerabilidade_social %}[PRIORIDADE SOCIAL]{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="matricula_recusar">Recusar/Substituir Aprovado (Opcional se houver vaga livre)</label>
+        <select id="matricula_recusar" name="matricula_recusar">
+          <option value="">-- Apenas promover se houver vaga sobrando --</option>
+          {% for est in listas.alunos_dia %}
+            <option value="{{ est.matricula }}">
+              {{ est.nome }} ({{ est.matricula }}) {% if est.vulnerabilidade_social %}[Vulnerabilidade]{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-laranja">
+        <i class="ph-bold ph-user-switch"></i> Promover Estudante
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Cadastro Base da Operação -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="ph-fill ph-user-plus"></i>
+      <span>Cadastrar Bolsistas, Não Bolsistas e Funcionários</span>
+    </div>
+  </div>
+  <form method="POST" action="{{ url_for('nutri_cadastrar_usuario') }}" class="grid-3" style="margin-bottom: 0;">
+    <div class="form-group">
+      <label>Perfil / Vínculo</label>
+      <select name="tipo_cadastro" required>
+        <option value="bolsista">Estudante Bolsista (Fixo)</option>
+        <option value="nao_bolsista">Estudante Não Bolsista</option>
+        <option value="funcionario">Funcionário / Servidor Portaria</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Nome Completo</label>
+      <input type="text" name="nome" placeholder="Nome do estudante ou servidor" required>
+    </div>
+
+    <div class="form-group">
+      <label>Matrícula / SUAP</label>
+      <input type="text" name="matricula" placeholder="Ex: 2026001" required>
+    </div>
+
+    <div class="form-group">
+      <label>Senha de Acesso</label>
+      <input type="password" name="senha" placeholder="Mínimo 4 caracteres" required>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="vulnerabilidade_social" name="vulnerabilidade_social">
+      <label for="vulnerabilidade_social" style="margin:0;">Vulnerabilidade Social / Maior Necessidade</label>
+    </div>
+
+    <div style="display:flex; align-items:flex-end; margin-bottom:1rem;">
+      <button type="submit" class="btn btn-verde btn-full">
+        <i class="ph-bold ph-check"></i> Salvar Cadastro
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Gestão de Faltas e Desbloqueios -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="ph-fill ph-shield-warning"></i>
+      <span>Controle de Estudantes, Faltas e Bloqueios</span>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Matrícula</th>
+          <th>Nome</th>
+          <th>Vínculo</th>
+          <th>Faltas</th>
+          <th>Status</th>
+          <th>Alterar Data de Desbloqueio</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in estudantes %}
+        <tr>
+          <td><strong>{{ est.matricula }}</strong></td>
+          <td>
+            {{ est.nome }}
+            {% if est.vulnerabilidade_social %}
+              <span class="badge badge-laranja">Vulnerabilidade</span>
+            {% endif %}
+          </td>
+          <td>{{ "Bolsista" if est.eh_bolsista else "Não Bolsista" }}</td>
+          <td>{{ est.faltas_injustificadas }}</td>
+          <td>
+            {% if est.esta_bloqueado %}
+              <span class="badge badge-vermelho">Bloqueado até {{ est.data_desbloqueio.strftime('%d/%m/%Y') }}</span>
+            {% else %}
+              <span class="badge badge-verde">Liberado</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('nutri_alterar_desbloqueio') }}" style="display:flex; gap:0.4rem;">
+              <input type="hidden" name="matricula_estudante" value="{{ est.matricula }}">
+              <input type="date" name="nova_data" style="padding:0.35rem; width:auto;">
+              <button type="submit" class="btn btn-verde btn-sm" title="Deixe a data vazia para liberar imediatamente">
+                Aplicar / Liberar
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

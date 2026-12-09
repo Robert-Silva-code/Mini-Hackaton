@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-3">
+  <div class="kpi-box">
+    <div class="kpi-icon"><i class="ph-fill ph-identification-badge"></i></div>
+    <div>
+      <div class="kpi-valor">{{ "Bolsista" if estudante.eh_bolsista else "Não Bolsista" }}</div>
+      <div class="kpi-label">Vínculo no Campus</div>
+    </div>
+  </div>
+
+  <div class="kpi-box destaque-laranja">
+    <div class="kpi-icon"><i class="ph-fill ph-fork-knife"></i></div>
+    <div>
+      <div class="kpi-valor">{{ vagas_restantes }} / {{ vagas_totais }}</div>
+      <div class="kpi-label">Vagas Imediatas Disponíveis Hoje</div>
+    </div>
+  </div>
+
+  <div class="kpi-box">
+    <div class="kpi-icon"><i class="ph-fill ph-warning-octagon"></i></div>
+    <div>
+      <div class="kpi-valor">{{ estudante.faltas_injustificadas }} / 3</div>
+      <div class="kpi-label">Faltas Injustificadas Acumuladas</div>
+    </div>
+  </div>
+</div>
+
+{% if estudante.esta_bloqueado %}
+<div class="alert alert-erro">
+  <i class="ph-fill ph-prohibit"></i>
+  <div>
+    <strong>Benefício Bloqueado Temporariamente!</strong><br>
+    Você atingiu 3 faltas injustificadas. Seu acesso para solicitar refeições está suspenso até
+    <strong>{{ estudante.data_desbloqueio.strftime('%d/%m/%Y') }}</strong>.
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="ph-fill ph-calendar-check"></i>
+      <span>Situação do Almoço Hoje ({{ dia.data_str }})</span>
+    </div>
+    <span class="badge badge-verde">{{ status_hoje|replace('_', ' ')|upper }}</span>
+  </div>
+
+  {% if atendimento_encerrado %}
+    <p>O atendimento do refeitório para hoje já foi encerrado.</p>
+  {% elif estudante.eh_bolsista %}
+    <p style="margin-bottom: 1rem;">
+      Como <strong>estudante bolsista</strong>, você possui direito garantido diariamente sem necessidade de solicitação.
+      Caso não vá almoçar hoje, informe sua ausência <strong>antes das 10h00</strong> para evitar desperdício e liberar sua vaga para outro colega.
+    </p>
+
+    <form method="POST" action="{{ url_for('estudante_avisar_ausencia') }}">
+      <div class="simulador-box">
+        <label for="hora_simulada"><i class="ph-bold ph-clock"></i> Simular Horário (opcional para testes antes/depois das 10h):</label>
+        <input type="time" id="hora_simulada" name="hora_simulada">
+      </div>
+
+      <button type="submit" class="btn btn-laranja">
+        <i class="ph-bold ph-calendar-x"></i> Informar Ausência Hoje (Liberar Vaga)
+      </button>
+    </form>
+  {% else %}
+    <p style="margin-bottom: 1rem;">
+      As solicitações para <strong>estudantes não bolsistas</strong> abrem às <strong>10h00 em ponto</strong>.
+      Caso as vagas imediatas tenham acabado, sua inscrição entrará automaticamente na lista de espera.
+    </p>
+
+    <form method="POST" action="{{ url_for('estudante_solicitar_almoco') }}">
+      <div class="simulador-box">
+        <label for="hora_simulada"><i class="ph-bold ph-clock"></i> Simular Horário (opcional para testes antes/depois das 10h):</label>
+        <input type="time" id="hora_simulada" name="hora_simulada">
+      </div>
+
+      <button type="submit" class="btn btn-verde">
+        <i class="ph-bold ph-hand-waving"></i> Solicitar Vaga de Almoço
+      </button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+  <div>
+    <h2 style="color: var(--verde-escuro); font-size:1.25rem;">
+      <i class="ph-fill ph-door-open" style="color: var(--laranja-sertao);"></i>
+      Controle de Entrada do Refeitório ({{ dia.data_str }})
+    </h2>
+    <p style="font-size:0.9rem; color: var(--texto-suave);">
+      Marque a presença conforme os estudantes chegam. Ao encerrar, ausentes sem justificativa recebem falta.
+    </p>
+  </div>
+
+  {% if not listas.atendimento_encerrado %}
+    <form method="POST" action="{{ url_for('portaria_encerrar_dia') }}" onsubmit="return confirm('Deseja encerrar o atendimento e contabilizar faltas para todos os ausentes?');">
+      <button type="submit" class="btn btn-vermelho">
+        <i class="ph-bold ph-flag-checkered"></i> Encerrar Atendimento do Dia
+      </button>
+    </form>
+  {% else %}
+    <span class="badge badge-vermelho" style="font-size:0.95rem; padding:0.5rem 1rem;">
+      ATENDIMENTO ENCERRADO
+    </span>
+  {% endif %}
+</div>
+
+<div class="grid-3">
+  <!-- 1. Alunos Fixos (Bolsistas) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ph-fill ph-star"></i>
+        <span>1. Alunos Fixos ({{ listas.alunos_fixos|length }})</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Estudante</th>
+          <th>Presença</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in listas.alunos_fixos %}
+        <tr>
+          <td>
+            <strong>{{ est.nome }}</strong><br>
+            <small>{{ est.matricula }}</small>
+          </td>
+          <td>
+            {% if est.matricula in listas.presencas_confirmadas %}
+              <span class="badge badge-verde"><i class="ph-bold ph-check"></i> Presente</span>
+            {% elif not listas.atendimento_encerrado %}
+              <form method="POST" action="{{ url_for('portaria_registrar_presenca') }}">
+                <input type="hidden" name="matricula" value="{{ est.matricula }}">
+                <button type="submit" class="btn btn-verde btn-sm">Confirmar</button>
+              </form>
+            {% else %}
+              <span class="badge badge-vermelho">Faltou</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Nenhum bolsista ativo hoje.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2. Alunos do Dia (Não Bolsistas Aprovados) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ph-fill ph-check-square-offset"></i>
+        <span>2. Alunos do Dia ({{ listas.alunos_dia|length }})</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Estudante</th>
+          <th>Presença</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in listas.alunos_dia %}
+        <tr>
+          <td>
+            <strong>{{ est.nome }}</strong><br>
+            <small>{{ est.matricula }}</small>
+          </td>
+          <td>
+            {% if est.matricula in listas.presencas_confirmadas %}
+              <span class="badge badge-verde"><i class="ph-bold ph-check"></i> Presente</span>
+            {% elif not listas.atendimento_encerrado %}
+              <form method="POST" action="{{ url_for('portaria_registrar_presenca') }}">
+                <input type="hidden" name="matricula" value="{{ est.matricula }}">
+                <button type="submit" class="btn btn-verde btn-sm">Confirmar</button>
+              </form>
+            {% else %}
+              <span class="badge badge-vermelho">Faltou</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Nenhum não bolsista aprovado hoje.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. Cadastro de Reserva (Lista de Espera) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ph-fill ph-queue"></i>
+        <span>3. Cadastro de Reserva ({{ listas.cadastro_reserva|length }})</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Estudante</th>
+          <th>Chamar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in listas.cadastro_reserva %}
+        <tr>
+          <td>
+            <strong>{{ loop.index }}º - {{ est.nome }}</strong><br>
+            <small>{{ est.matricula }}</small>
+          </td>
+          <td>
+            {% if not listas.atendimento_encerrado %}
+              <form method="POST" action="{{ url_for('portaria_registrar_presenca') }}">
+                <input type="hidden" name="matricula" value="{{ est.matricula }}">
+                <input type="hidden" name="vindo_da_reserva" value="true">
+                <button type="submit" class="btn btn-laranja btn-sm">Chamar e Entrar</button>
+              </form>
+            {% else %}
+              <span class="badge badge-laranja">Não chamado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Lista de espera vazia.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

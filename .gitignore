@@ -1,2 +1,25 @@
-.venv
+# Variáveis de ambiente e credenciais do banco (NUNCA subir para o GitHub)
 .env
+.env.*
+
+# Ambiente virtual Python
+venv/
+.venv/
+env/
+
+# Cache e arquivos compilados do Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Configurações de editores e IDEs (VS Code, PyCharm)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Arquivos temporários do sistema operacional
+.DS_Store
+Thumbs.db
