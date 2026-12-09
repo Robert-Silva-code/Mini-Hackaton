@@ -267,6 +267,18 @@ def nutri_alterar_desbloqueio():
 
     return redirect(url_for("painel_nutricionista"))
 
+@app.route("/nutricionista/simular_bloqueio/<matricula>", methods=["POST"])
+@login_obrigatorio(perfis_permitidos=["nutricionista"])
+def nutri_simular_bloqueio(matricula):
+    estudante = Usuario.buscar_por_matricula(matricula)
+    if isinstance(estudante, Estudante):
+        estudante.simular_tres_faltas()
+        flash(
+            f"Teste aplicado: {estudante.nome} recebeu 3 faltas e foi bloqueado por 30 dias.",
+            "aviso",
+        )
+    return redirect(url_for("painel_nutricionista"))
+
 
 # --- Rotas da Portaria / Entrada do Refeitório ---
 

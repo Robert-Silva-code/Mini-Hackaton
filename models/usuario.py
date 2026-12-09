@@ -195,6 +195,15 @@ class Estudante(Usuario):
             self._faltas_injustificadas = 0
         self.salvar()
 
+    def simular_tres_faltas(self):
+        """
+        Método auxiliar de demonstração/teste: força imediatamente o acúmulo
+        de 3 faltas injustificadas e aplica o bloqueio de 30 dias no MongoDB.
+        """
+        self._faltas_injustificadas = 3
+        self._data_desbloqueio = datetime.now() + timedelta(days=30)
+        self.salvar()
+
     @classmethod
     def listar_todos(cls) -> list:
         colecao = MongoDBConnection.get_collection(cls.COLLECTION_NAME)
